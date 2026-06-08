@@ -16,7 +16,8 @@ sqlc:
 	sqlc generate
 
 migrate-up:
-	goose -dir migrations postgres "$(DATABASE_URL)" up
+	goose -dir migrations postgres "postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@$(POSTGRES_HOST):$(POSTGRES_PORT)/$(POSTGRES_DB)" up
+
 
 migrate-down:
-	goose -dir migrations postgres "$(DATABASE_URL)" down
+	goose -dir migrations postgres "postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@$(POSTGRES_HOST):$(POSTGRES_PORT)/$(POSTGRES_DB)" down

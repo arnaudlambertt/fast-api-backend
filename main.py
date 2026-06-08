@@ -1,25 +1,19 @@
-import os
 from contextlib import asynccontextmanager
 
 import asyncpg
 from fastapi import FastAPI, HTTPException, Request
 
+from config import Settings
 from db.models import User
 from db.queries import CREATE_USER, DELETE_USER, GET_USER, LIST_USERS
 
 
-def build_database_url() -> str:
-    user = os.environ.get("POSTGRES_USER", "postgres")
-    password = os.environ.get("POSTGRES_PASSWORD", "postgres")
-    host = os.environ.get("POSTGRES_HOST", "localhost")
-    port = os.environ.get("POSTGRES_PORT", "5432")
-    db = os.environ.get("POSTGRES_DB", "app")
-    return f"postgresql://{user}:{password}@{host}:{port}/{db}"
+settings = Settings()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    app.state.pool = await asyncpg.create_pool(build_database_url())
+    app.state.pool = await asyncpg.create_pool(settings.database_url)
     yield
     await app.state.pool.close()
 
