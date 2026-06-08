@@ -1,13 +1,22 @@
-.PHONY: dev prod install lint
+.PHONY: dev-server prod-server install lint sqlc migrate-up migrate-down
 
 install:
 	uv sync
 
 dev-server:
-	uv run uvicorn main:app --reload --host localhost --port 8000
+	uv run uvicorn main:app --reload --host 0.0.0.0 --port 8000
 
 prod-server:
-        uv run uvicorn main:app --host 0.0.0.0 --port 8000
+	uv run uvicorn main:app --host 0.0.0.0 --port 8000
 
 lint:
 	uv run pyrefly check
+
+sqlc:
+	sqlc generate
+
+migrate-up:
+	goose -dir migrations postgres "$(DATABASE_URL)" up
+
+migrate-down:
+	goose -dir migrations postgres "$(DATABASE_URL)" down
