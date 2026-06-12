@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from sqlalchemy.ext.asyncio import AsyncConnection
+from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.domain.user import User
 
@@ -18,21 +18,27 @@ def _to_domain(row: PostgresUser) -> User:
 
 
 class UserRepository:
-    def __init__(self, conn: AsyncConnection):
-        self._q = AsyncQuerier(conn)
+    def __init__(self, engine: AsyncEngine):
+        self._engine = engine
 
     async def get(self, id: int) -> User | None:
-        row = await self._q.get_user(id=id)
-        return _to_domain(row) if row is not None else None
+        async with self._engine.connect() as conn:
+            row = await AsyncQuerier(conn).get_user(id=id)
+            return _to_domain(row) if row is not None else None
 
     async def list(self) -> list[User]:
-        return [_to_domain(row) async for row in self._q.list_users()]
+        async with self._engine.connect() as conn:
+            return [_to_domain(row) async for row in AsyncQuerier(conn).list_users()]
 
     async def create(self, name: str, email: str) -> User:
-        row = await self._q.create_user(name=name, email=email)
-        if row is None:
-            raise RuntimeError("create_user returned no row")
-        return _to_domain(row)
+        async with self._engine.connect() as conn:
+            async with conn.begin():
+                row = await AsyncQuerier(conn).create_user(name=name, email=email)
+                if row is None:
+                    raise RuntimeError("create_user returned no row")
+                return _to_domain(row)
 
     async def delete(self, id: int) -> None:
-        await self._q.delete_user(id=id)
+        async with self._engine.connect() as conn:
+            async with conn.begin():
+                await AsyncQuerier(conn).delete_user(id=id)

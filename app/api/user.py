@@ -2,8 +2,7 @@ from typing import Protocol
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
-from app.domain.user import UserNotFound
-from app.domain.user import User
+from app.domain.user import User, UserCreate, UserNotFound
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -37,15 +36,18 @@ async def get_user(
         raise HTTPException(status_code=404, detail="User not found")
 
 
-@router.post("", response_model=User)
+@router.post("", response_model=User, status_code=201)
 async def create_user(
-    name: str, email: str, use_cases: UserUseCases = Depends(get_user_use_cases)
+    body: UserCreate, use_cases: UserUseCases = Depends(get_user_use_cases)
 ):
-    return await use_cases.create(name=name, email=email)
+    return await use_cases.create(name=body.name, email=body.email)
 
 
 @router.delete("/{user_id}", status_code=204)
 async def delete_user(
     user_id: int, use_cases: UserUseCases = Depends(get_user_use_cases)
 ):
-    await use_cases.delete(user_id)
+    try:
+        await use_cases.delete(user_id)
+    except UserNotFound:
+        raise HTTPException(status_code=404, detail="User not found")

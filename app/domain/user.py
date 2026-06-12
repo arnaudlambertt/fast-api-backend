@@ -3,6 +3,11 @@ import datetime
 import pydantic
 
 
+class UserCreate(pydantic.BaseModel):
+    name: str
+    email: pydantic.EmailStr
+
+
 class User(pydantic.BaseModel):
     id: int
     name: str
