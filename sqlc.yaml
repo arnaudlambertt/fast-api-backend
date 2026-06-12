@@ -6,12 +6,12 @@ plugins:
       sha256: fbedae96b5ecae2380a70fb5b925fd4bff58a6cfb1f3140375d098fbab7b3a3c
 sql:
   - engine: "postgresql"
-    queries: "sql/queries.sql"
-    schema: "migrations/"
+    queries: "app/infrastructure/db/postgres/queries/*.sql"
+    schema: "app/infrastructure/db/postgres/migrations/"
     codegen:
       - plugin: py
-        out: "db"
+        out: "app/infrastructure/db/postgres"
         options:
-          package: "db"
+          package: "app.infrastructure.db.postgres"
           emit_async_querier: true
           emit_pydantic_models: true
